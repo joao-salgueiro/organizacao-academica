@@ -1,15 +1,16 @@
 package com.academica.app;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.List;
+import java.util.Scanner;
+
 import com.academica.model.AgendaAcademica;
 import com.academica.model.Atividade;
 import com.academica.model.Disciplina;
 import com.academica.model.Estudante;
 import com.academica.model.Prova;
 import com.academica.model.TarefaAcademica;
-
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
-import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
@@ -93,6 +94,7 @@ public class Main {
                 } else {
                     disciplina.setNome(lerTexto(sc, "Novo nome"));
                     disciplina.setProfessor(lerTexto(sc, "Novo professor"));
+                    editarDatas(sc, disciplina);
                     System.out.println("Disciplina " + disciplina.getCodigo() + " atualizada.");
                 }
             } else {
@@ -120,6 +122,34 @@ public class Main {
 
         System.out.println();
         System.out.println(agenda.relatorioResumo());
+    }
+
+    private static void editarDatas(Scanner sc, Disciplina disciplina) {
+        List<TarefaAcademica> tarefas = disciplina.getTarefas();
+        if (tarefas.isEmpty()) {
+            System.out.println("Esta disciplina não tem atividades nem provas.");
+            return;
+        }
+        while (true) {
+            System.out.println("\nAtividades e provas de " + disciplina.getNome() + ":");
+            for (int i = 0; i < tarefas.size(); i++) {
+                TarefaAcademica t = tarefas.get(i);
+                System.out.println((i + 1) + ". " + t.getTitulo() + " (" + t.getTipo() + ")");
+                System.out.println("   data: " + t.getPrazoFormatado());
+            }
+            System.out.print("selecione o número que deseja editar (Enter para sair): ");
+            String escolha = sc.nextLine().trim();
+            if (escolha.isEmpty()) {
+                break;
+            }
+            if (!escolha.matches("\\d+") || Integer.parseInt(escolha) < 1 || Integer.parseInt(escolha) > tarefas.size()) {
+                System.out.println("  Número inválido.");
+                continue;
+            }
+            TarefaAcademica tarefa = tarefas.get(Integer.parseInt(escolha) - 1);
+            tarefa.setPrazo(lerPrazo(sc));
+            System.out.println("  Data atualizada.");
+        }
     }
 
     private static Disciplina buscarDisciplina(Estudante estudante, String codigo) {

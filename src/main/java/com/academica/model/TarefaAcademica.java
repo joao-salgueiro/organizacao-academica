@@ -41,6 +41,10 @@ public abstract class TarefaAcademica {
         return prazo;
     }
 
+    public void setPrazo(LocalDate prazo) {
+        this.prazo = prazo;
+    }
+
     public String getPrazoFormatado() {
         return prazo.format(FORMATO_DATA);
     }
